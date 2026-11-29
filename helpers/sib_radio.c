@@ -61,6 +61,7 @@ const SibModPreset sib_mods[SIB_MOD_COUNT] = {
     {.label = "FM476", .preset = FuriHalSubGhzPreset2FSKDev476Async, .mod = SibModFsk},
 };
 
+#ifndef SIB_FULL_REGISTRY
 /* Only protocols whose object symbol is exported by the Momentum fap API.
  * Referencing the SDK's global registry drags in all ~85 decoders (~50 KB of
  * .text), which does not fit the largest free heap block on a 256 KB FAP
@@ -106,6 +107,7 @@ static const SubGhzProtocolRegistry sib_registry = {
     .items = sib_registry_items,
     .size = COUNT_OF(sib_registry_items),
 };
+#endif
 
 struct SibRadio {
     ViewDispatcher* view_dispatcher;
@@ -361,7 +363,11 @@ SibRadio* sib_radio_alloc(ViewDispatcher* view_dispatcher, uint32_t burst_event)
     radio->session.rssi = -127;
 
     radio->environment = subghz_environment_alloc();
+#ifdef SIB_FULL_REGISTRY
+    subghz_environment_set_protocol_registry(radio->environment, (void*)&subghz_protocol_registry);
+#else
     subghz_environment_set_protocol_registry(radio->environment, (void*)&sib_registry);
+#endif
     subghz_environment_set_nice_flor_s_rainbow_table_file_name(radio->environment, SIB_RT_NICE_FLOR_S);
     subghz_environment_set_came_atomo_rainbow_table_file_name(radio->environment, SIB_RT_CAME_ATOMO);
     subghz_environment_set_alutech_at_4n_rainbow_table_file_name(radio->environment, SIB_RT_ALUTECH_AT_4N);

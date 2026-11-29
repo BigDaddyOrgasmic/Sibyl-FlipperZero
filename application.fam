@@ -24,3 +24,22 @@ App(
     fap_description="Shazam for RF. Capture any Sub-GHz signal and Sibyl tells you what kind of device sent it - gate remote, car fob, tyre sensor, weather station, doorbell, mains socket, alarm sensor, blind motor, meter or industrial control - then explains how that device works and what it means for its security. Anything the Flipper's decoder stack recognises is named outright; anything it does not is fingerprinted from the raw pulse train, measuring symbol width, packet length, repeat count and modulation. Inference is capped below CONFIRMED and always shown as a ranked shortlist, and a decoded encoder chip like Princeton or KeeLoq is reported as a chip rather than passed off as a product. Includes the captured packet drawn as a logic trace, a browsable device library, band hunting and auto modulation. Listen-only: never transmits, replays or clones.",
     fap_libs=["subghz"],
 )
+
+App(
+    appid="sibyl_full",
+    name="Sibyl Full",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="sibyl_app",
+    stack_size=2 * 1024,
+    fap_category="Sub-GHz",
+    fap_icon="icons/sibyl_10px.png",
+    fap_icon_assets="icons",
+    fap_icon_assets_symbol="sibyl",
+    fap_author="at0m-b0mb",
+    fap_weburl="https://github.com/at0m-b0mb/Sibyl-FlipperZero",
+    fap_version="1.2",
+    cdefines=["SIB_FULL_REGISTRY"],
+    sources=["sibyl.c", "helpers/*.c", "views/*.c", "scenes/*.c"],
+    fap_description="Private full-registry variant of Sibyl.",
+    fap_libs=["subghz"],
+)
