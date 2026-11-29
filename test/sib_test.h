@@ -30,3 +30,8 @@ static int sib_report(const char* suite) {
     printf("%s: %d checks, %d failed\n", suite, sib_checks, sib_fails);
     return sib_fails ? 1 : 0;
 }
+
+/* Short aliases for the plain assertion style: the message is a literal, and
+ * the summary doubles as main's return so a failure reaches the exit code. */
+#define test_assert(cond, what) CHECK((cond), "%s", (what))
+#define test_summary(suite)     return sib_report(suite)
