@@ -51,6 +51,9 @@ jobs:
       - name: Check FAP footprint
         run: python3 tools/check_fap_footprint.py dist/sibyl.fap
 
+      - name: Check full FAP footprint
+        run: SIBYL_PROFILE=full python3 tools/check_fap_footprint.py dist/sibyl_full.fap
+
       - name: Upload .fap
         uses: actions/upload-artifact@v4
         with:

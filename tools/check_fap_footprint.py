@@ -17,15 +17,20 @@ FAPs are relocatable ELFs whose only allocatable sections are .text, .rodata,
 .data and .bss (targets/f7/application_ext.ld), so those are what we measure.
 """
 
+import os
 import re
 import struct
 import subprocess
 import sys
 
-TEXT_LIMIT = 46_080    # measured 44_804 after the registry diet
-RODATA_LIMIT = 24_576  # measured 22_686
-TOTAL_LIMIT = 72_000   # measured 67_504
-STACK_LIMIT = 4_096
+# The tight build is what ships publicly; the full one is private and only the
+# README-tier devices run it. Both are gated against their own measured budget.
+PROFILE = os.environ.get("SIBYL_PROFILE", "tight")
+LIMITS = {
+    "tight": (46_080, 24_576, 72_000, 4_096),
+    "full": (100_000, 30_500, 130_500, 2_048),
+}
+TEXT_LIMIT, RODATA_LIMIT, TOTAL_LIMIT, STACK_LIMIT = LIMITS[PROFILE]
 API_MINOR = 1
 API_MAJOR = 87
 HW_TARGET = 7
