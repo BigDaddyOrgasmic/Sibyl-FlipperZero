@@ -160,20 +160,14 @@ extern const SubGhzProtocol subghz_protocol_doitrand;
 extern const SubGhzProtocol subghz_protocol_roger;
 extern const SubGhzProtocol subghz_protocol_honeywell_wdb;
 extern const SubGhzProtocol subghz_protocol_raw;
-extern const SubGhzProtocol subghz_protocol_bin_raw;
-extern const SubGhzProtocol subghz_protocol_smc5326;
-extern const SubGhzProtocol subghz_protocol_holtek_th12x;
-extern const SubGhzProtocol subghz_protocol_mastercode;
 extern const SubGhzProtocol subghz_protocol_gangqi;
 extern const SubGhzProtocol subghz_protocol_legrand;
 extern const SubGhzProtocol subghz_protocol_elplast;
 extern const SubGhzProtocol subghz_protocol_hay21;
 extern const SubGhzProtocol subghz_protocol_feron;
 extern const SubGhzProtocol subghz_protocol_revers_rb2;
-extern const SubGhzProtocol subghz_protocol_ido;
 extern const SubGhzProtocol subghz_protocol_nero_radio;
 extern const SubGhzProtocol subghz_protocol_nero_sketch;
-extern const SubGhzProtocol subghz_protocol_x10;
 
 static const SubGhzProtocol* const sib_registry_wide_items[] = {
     &subghz_protocol_princeton,
@@ -219,20 +213,14 @@ static const SubGhzProtocol* const sib_registry_wide_items[] = {
     &subghz_protocol_roger,
     &subghz_protocol_honeywell_wdb,
     &subghz_protocol_raw,
-    &subghz_protocol_bin_raw,
-    &subghz_protocol_smc5326,
-    &subghz_protocol_holtek_th12x,
-    &subghz_protocol_mastercode,
     &subghz_protocol_gangqi,
     &subghz_protocol_legrand,
     &subghz_protocol_elplast,
     &subghz_protocol_hay21,
     &subghz_protocol_feron,
     &subghz_protocol_revers_rb2,
-    &subghz_protocol_ido,
     &subghz_protocol_nero_radio,
     &subghz_protocol_nero_sketch,
-    &subghz_protocol_x10,
 };
 static const SubGhzProtocolRegistry sib_registry_wide = {
     .items = sib_registry_wide_items,
@@ -511,10 +499,8 @@ SibRadio* sib_radio_alloc(ViewDispatcher* view_dispatcher, uint32_t burst_event)
     subghz_receiver_set_filter(radio->receiver, SubGhzProtocolFlag_Decodable);
     subghz_receiver_set_rx_callback(radio->receiver, sib_on_decode, radio);
 
-    radio->worker = subghz_worker_alloc();
-    subghz_worker_set_overrun_callback(radio->worker, sib_on_overrun);
-    subghz_worker_set_pair_callback(radio->worker, sib_on_pair);
-    subghz_worker_set_context(radio->worker, radio);
+    /* The worker and its stream are built on start, not here: a parked
+     * Sibyl would otherwise hold its buffers for the whole session. */
 
     return radio;
 }
@@ -525,7 +511,7 @@ void sib_radio_free(SibRadio* radio) {
     sib_radio_stop(radio);
     subghz_receiver_free(radio->receiver);
     subghz_environment_free(radio->environment);
-    subghz_worker_free(radio->worker);
+    if(radio->worker) subghz_worker_free(radio->worker);
     furi_mutex_free(radio->dev_mutex);
     furi_mutex_free(radio->mutex);
     free(radio);
@@ -568,6 +554,13 @@ void sib_radio_start(SibRadio* radio) {
     sib_device_up(radio, freq, preset);
 
     subghz_receiver_reset(radio->receiver);
+
+    if(!radio->worker) {
+        radio->worker = subghz_worker_alloc();
+        subghz_worker_set_overrun_callback(radio->worker, sib_on_overrun);
+        subghz_worker_set_pair_callback(radio->worker, sib_on_pair);
+        subghz_worker_set_context(radio->worker, radio);
+    }
     subghz_worker_start(radio->worker);
     subghz_devices_start_async_rx(radio->device, (void*)subghz_worker_rx_callback, radio->worker);
 
@@ -586,6 +579,9 @@ void sib_radio_stop(SibRadio* radio) {
     furi_mutex_release(radio->dev_mutex);
 
     subghz_worker_stop(radio->worker);
+    subghz_worker_free(radio->worker);
+    radio->worker = NULL;
+
     sib_device_down(radio);
 }
 
