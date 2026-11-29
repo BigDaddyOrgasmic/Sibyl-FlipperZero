@@ -91,6 +91,7 @@ static int32_t subghz_worker_thread_callback(void* context) {
 SubGhzWorker* subghz_worker_alloc(void) {
     SubGhzWorker* instance = malloc(sizeof(SubGhzWorker));
     memset(instance, 0, sizeof(SubGhzWorker));
+    instance->filter_duration = 30; /* same default as the SDK worker */
 
     instance->thread =
         furi_thread_alloc_ex("SubGhzWorker", 2048, subghz_worker_thread_callback, instance);
