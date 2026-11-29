@@ -22,7 +22,7 @@
 #define TAG "SibWorker"
 
 /* One burst is a few hundred edges; 256 still leaves room for a second one. */
-#define SIB_WORKER_STREAM_EVENTS 256
+#define SIB_WORKER_STREAM_EVENTS 384
 
 struct SubGhzWorker {
     FuriThread* thread;
