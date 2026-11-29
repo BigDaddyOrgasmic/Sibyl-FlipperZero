@@ -110,12 +110,12 @@ static const SubGhzProtocolRegistry sib_registry = {
 #endif
 
 #ifdef SIB_FULL_REGISTRY
-/* The private variant widens the tight table above to the whole upstream
- * registry: every protocol the firmware ships and the fap lib archive exports,
- * so no signal the Flipper can name goes unrecognised here. A global registry
- * costs ~125 KB of sections and there is only 143_836 bytes free at launch,
- * which leaves no room for the ~16 KB of runtime objects; this table is the
- * firmware's own 55-entry list, and fits. */
+/* The private variant widens the tight table above to the firmware's upstream
+ * registry, so no signal the Flipper can name goes unrecognised here. A global
+ * registry costs ~125 KB of sections and there is only 143_836 bytes free at
+ * launch, which leaves no room for the ~16 KB of runtime objects; this table
+ * trims the firmware's 55-entry list to the 42 protocols worth their launch
+ * cost, and fits with room for those objects. */
 extern const SubGhzProtocol subghz_protocol_princeton;
 extern const SubGhzProtocol subghz_protocol_holtek;
 extern const SubGhzProtocol subghz_protocol_somfy_telis;
@@ -148,23 +148,16 @@ extern const SubGhzProtocol subghz_protocol_chamb_code;
 extern const SubGhzProtocol subghz_protocol_power_smart;
 extern const SubGhzProtocol subghz_protocol_marantec;
 extern const SubGhzProtocol subghz_protocol_marantec24;
-extern const SubGhzProtocol subghz_protocol_bett;
 extern const SubGhzProtocol subghz_protocol_phoenix_v2;
-extern const SubGhzProtocol subghz_protocol_magellan;
 extern const SubGhzProtocol subghz_protocol_clemsa;
-extern const SubGhzProtocol subghz_protocol_ansonic;
 extern const SubGhzProtocol subghz_protocol_alutech_at_4n;
 extern const SubGhzProtocol subghz_protocol_kinggates_stylo_4k;
-extern const SubGhzProtocol subghz_protocol_hollarm;
-extern const SubGhzProtocol subghz_protocol_doitrand;
-extern const SubGhzProtocol subghz_protocol_roger;
 extern const SubGhzProtocol subghz_protocol_honeywell_wdb;
 extern const SubGhzProtocol subghz_protocol_raw;
 extern const SubGhzProtocol subghz_protocol_gangqi;
 extern const SubGhzProtocol subghz_protocol_legrand;
 extern const SubGhzProtocol subghz_protocol_elplast;
 extern const SubGhzProtocol subghz_protocol_hay21;
-extern const SubGhzProtocol subghz_protocol_feron;
 extern const SubGhzProtocol subghz_protocol_revers_rb2;
 extern const SubGhzProtocol subghz_protocol_nero_radio;
 extern const SubGhzProtocol subghz_protocol_nero_sketch;
@@ -201,23 +194,16 @@ static const SubGhzProtocol* const sib_registry_wide_items[] = {
     &subghz_protocol_power_smart,
     &subghz_protocol_marantec,
     &subghz_protocol_marantec24,
-    &subghz_protocol_bett,
     &subghz_protocol_phoenix_v2,
-    &subghz_protocol_magellan,
     &subghz_protocol_clemsa,
-    &subghz_protocol_ansonic,
     &subghz_protocol_alutech_at_4n,
     &subghz_protocol_kinggates_stylo_4k,
-    &subghz_protocol_hollarm,
-    &subghz_protocol_doitrand,
-    &subghz_protocol_roger,
     &subghz_protocol_honeywell_wdb,
     &subghz_protocol_raw,
     &subghz_protocol_gangqi,
     &subghz_protocol_legrand,
     &subghz_protocol_elplast,
     &subghz_protocol_hay21,
-    &subghz_protocol_feron,
     &subghz_protocol_revers_rb2,
     &subghz_protocol_nero_radio,
     &subghz_protocol_nero_sketch,

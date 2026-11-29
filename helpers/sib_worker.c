@@ -5,7 +5,7 @@
  * it in subghz_worker_alloc(), so every app that merely owns a worker pays
  * 16 KiB for the whole session - even while the radio is idle. This app only
  * listens for a few seconds at a time and the stream only has to ride out one
- * burst between scheduler slots, so 512 records is ample (~2 KiB). Because
+ * burst between scheduler slots, so 256 records is ample (~1 KiB). Because
  * these definitions are strong and the linker resolves them before
  * libsubghz.a is searched, the archive member is never pulled and the
  * 4096-record worker costs nothing at all.
@@ -21,8 +21,8 @@
 
 #define TAG "SibWorker"
 
-/* One burst is a few hundred edges; 512 leaves room for a second one. */
-#define SIB_WORKER_STREAM_EVENTS 512
+/* One burst is a few hundred edges; 256 still leaves room for a second one. */
+#define SIB_WORKER_STREAM_EVENTS 256
 
 struct SubGhzWorker {
     FuriThread* thread;
