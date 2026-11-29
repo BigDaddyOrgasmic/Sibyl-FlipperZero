@@ -30,7 +30,7 @@ App(
     name="Sibyl Full",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="sibyl_app",
-    stack_size=2 * 1024,
+    stack_size=4 * 1024,
     fap_category="Sub-GHz",
     fap_icon="icons/sibyl_10px.png",
     fap_icon_assets="icons",

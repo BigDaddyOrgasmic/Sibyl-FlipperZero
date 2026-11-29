@@ -24,11 +24,12 @@ import subprocess
 import sys
 
 # The tight build is what ships publicly; the full one is private and only the
-# README-tier devices run it. Both are gated against their own measured budget.
+# README-tier devices run it. Both are gated against their own measured budget:
+# the full numbers are the wide-registry build's readelf sizes plus 4 percent.
 PROFILE = os.environ.get("SIBYL_PROFILE", "tight")
 LIMITS = {
     "tight": (46_080, 24_576, 72_000, 4_096),
-    "full": (100_000, 30_500, 130_500, 2_048),
+    "full": (82_768, 25_865, 108_658, 4_096),
 }
 TEXT_LIMIT, RODATA_LIMIT, TOTAL_LIMIT, STACK_LIMIT = LIMITS[PROFILE]
 API_MINOR = 1
