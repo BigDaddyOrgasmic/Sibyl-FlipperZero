@@ -53,6 +53,8 @@ run: $(BINS)
 	@echo
 	./host_library_test
 	@echo
+	./host_library_full_test
+	@echo
 	./host_text_test
 
 clean:
