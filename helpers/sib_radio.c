@@ -110,11 +110,12 @@ static const SubGhzProtocolRegistry sib_registry = {
 #endif
 
 #ifdef SIB_FULL_REGISTRY
-/* The private variant widens the tight table above to the product families the
- * README names, without paying for the SDK's whole ~85-decoder registry. A
- * global registry costs ~125 KB of sections and there is only 143_836 bytes
- * free at launch, which leaves no room for the ~16 KB of runtime objects; this
- * table holds the 14 base classes plus 26 product protocols and fits. */
+/* The private variant widens the tight table above to the whole upstream
+ * registry: every protocol the firmware ships and the fap lib archive exports,
+ * so no signal the Flipper can name goes unrecognised here. A global registry
+ * costs ~125 KB of sections and there is only 143_836 bytes free at launch,
+ * which leaves no room for the ~16 KB of runtime objects; this table is the
+ * firmware's own 55-entry list, and fits. */
 extern const SubGhzProtocol subghz_protocol_princeton;
 extern const SubGhzProtocol subghz_protocol_holtek;
 extern const SubGhzProtocol subghz_protocol_somfy_telis;
@@ -158,6 +159,21 @@ extern const SubGhzProtocol subghz_protocol_hollarm;
 extern const SubGhzProtocol subghz_protocol_doitrand;
 extern const SubGhzProtocol subghz_protocol_roger;
 extern const SubGhzProtocol subghz_protocol_honeywell_wdb;
+extern const SubGhzProtocol subghz_protocol_raw;
+extern const SubGhzProtocol subghz_protocol_bin_raw;
+extern const SubGhzProtocol subghz_protocol_smc5326;
+extern const SubGhzProtocol subghz_protocol_holtek_th12x;
+extern const SubGhzProtocol subghz_protocol_mastercode;
+extern const SubGhzProtocol subghz_protocol_gangqi;
+extern const SubGhzProtocol subghz_protocol_legrand;
+extern const SubGhzProtocol subghz_protocol_elplast;
+extern const SubGhzProtocol subghz_protocol_hay21;
+extern const SubGhzProtocol subghz_protocol_feron;
+extern const SubGhzProtocol subghz_protocol_revers_rb2;
+extern const SubGhzProtocol subghz_protocol_ido;
+extern const SubGhzProtocol subghz_protocol_nero_radio;
+extern const SubGhzProtocol subghz_protocol_nero_sketch;
+extern const SubGhzProtocol subghz_protocol_x10;
 
 static const SubGhzProtocol* const sib_registry_wide_items[] = {
     &subghz_protocol_princeton,
@@ -202,6 +218,21 @@ static const SubGhzProtocol* const sib_registry_wide_items[] = {
     &subghz_protocol_doitrand,
     &subghz_protocol_roger,
     &subghz_protocol_honeywell_wdb,
+    &subghz_protocol_raw,
+    &subghz_protocol_bin_raw,
+    &subghz_protocol_smc5326,
+    &subghz_protocol_holtek_th12x,
+    &subghz_protocol_mastercode,
+    &subghz_protocol_gangqi,
+    &subghz_protocol_legrand,
+    &subghz_protocol_elplast,
+    &subghz_protocol_hay21,
+    &subghz_protocol_feron,
+    &subghz_protocol_revers_rb2,
+    &subghz_protocol_ido,
+    &subghz_protocol_nero_radio,
+    &subghz_protocol_nero_sketch,
+    &subghz_protocol_x10,
 };
 static const SubGhzProtocolRegistry sib_registry_wide = {
     .items = sib_registry_wide_items,

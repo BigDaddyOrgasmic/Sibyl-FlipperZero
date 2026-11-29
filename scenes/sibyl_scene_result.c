@@ -13,6 +13,7 @@ static void sibyl_result_view_callback(ResultViewEvent event, void* context) {
 
 void sibyl_scene_result_on_enter(void* context) {
     SibylApp* app = context;
+    sibyl_view_ensure(app, SibylViewResult);
 
     result_view_set_callback(app->result_view, sibyl_result_view_callback, app);
     result_view_set_data(app->result_view, &app->result_data);

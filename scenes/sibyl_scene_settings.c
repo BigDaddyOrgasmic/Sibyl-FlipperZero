@@ -53,6 +53,7 @@ static void settings_led_changed(VariableItem* item) {
 
 void sibyl_scene_settings_on_enter(void* context) {
     SibylApp* app = context;
+    sibyl_view_ensure(app, SibylViewSettings);
     VariableItemList* list = app->var_item_list;
     VariableItem* item;
 

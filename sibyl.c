@@ -147,7 +147,7 @@ bool sibyl_analyse(SibylApp* app) {
     memset(&app->result_data, 0, sizeof(app->result_data));
     app->result_data.result = app->result;
     app->result_data.features = app->features;
-    app->result_data.train = app->session.train;
+    app->result_data.train = &app->session.train;
     app->result_data.frequency = app->session.frequency;
     app->result_data.mod = ctx.mod;
     app->result_data.rssi = app->session.rssi;
@@ -192,6 +192,78 @@ static void sibyl_tick_event_callback(void* context) {
 
 /* --------------------------------------------------------- lifecycle ----- */
 
+/*
+ * Views are allocated on first use, not at launch. Each one is a view plus a
+ * locked model, and the lock model alone is heap-hungry; a user who only ever
+ * listens would otherwise pay for the explainer and the hunt screen before a
+ * single packet arrives. The dispatcher id is the identity: if the pointer is
+ * already set the view is already registered, and re-adding it would replace
+ * the map entry and leak the original.
+ */
+void sibyl_view_ensure(SibylApp* app, SibylViewId id) {
+    furi_assert(app);
+
+    switch(id) {
+    case SibylViewSubmenu:
+        if(!app->submenu) {
+            app->submenu = submenu_alloc();
+            view_dispatcher_add_view(
+                app->view_dispatcher, SibylViewSubmenu, submenu_get_view(app->submenu));
+        }
+        break;
+
+    case SibylViewSettings:
+        if(!app->var_item_list) {
+            app->var_item_list = variable_item_list_alloc();
+            view_dispatcher_add_view(
+                app->view_dispatcher,
+                SibylViewSettings,
+                variable_item_list_get_view(app->var_item_list));
+        }
+        break;
+
+    case SibylViewWidget:
+        if(!app->widget) {
+            app->widget = widget_alloc();
+            view_dispatcher_add_view(
+                app->view_dispatcher, SibylViewWidget, widget_get_view(app->widget));
+        }
+        break;
+
+    case SibylViewListen:
+        if(!app->listen_view) {
+            app->listen_view = listen_view_alloc();
+            view_dispatcher_add_view(
+                app->view_dispatcher, SibylViewListen, listen_view_get_view(app->listen_view));
+        }
+        break;
+
+    case SibylViewResult:
+        if(!app->result_view) {
+            app->result_view = result_view_alloc();
+            view_dispatcher_add_view(
+                app->view_dispatcher, SibylViewResult, result_view_get_view(app->result_view));
+        }
+        break;
+
+    case SibylViewExplain:
+        if(!app->explain_view) {
+            app->explain_view = explain_view_alloc();
+            view_dispatcher_add_view(
+                app->view_dispatcher, SibylViewExplain, explain_view_get_view(app->explain_view));
+        }
+        break;
+
+    case SibylViewHunt:
+        if(!app->hunt_view) {
+            app->hunt_view = hunt_view_alloc();
+            view_dispatcher_add_view(
+                app->view_dispatcher, SibylViewHunt, hunt_view_get_view(app->hunt_view));
+        }
+        break;
+    }
+}
+
 static SibylApp* sibyl_app_alloc(void) {
     SibylApp* app = malloc(sizeof(SibylApp));
     memset(app, 0, sizeof(SibylApp));
@@ -216,31 +288,7 @@ static SibylApp* sibyl_app_alloc(void) {
      * listen scene and the worker can never drift apart. */
     app->radio = sib_radio_alloc(app->view_dispatcher, SibylCustomEventBurst);
 
-    app->submenu = submenu_alloc();
-    view_dispatcher_add_view(app->view_dispatcher, SibylViewSubmenu, submenu_get_view(app->submenu));
-
-    app->var_item_list = variable_item_list_alloc();
-    view_dispatcher_add_view(
-        app->view_dispatcher, SibylViewSettings, variable_item_list_get_view(app->var_item_list));
-
-    app->widget = widget_alloc();
-    view_dispatcher_add_view(app->view_dispatcher, SibylViewWidget, widget_get_view(app->widget));
-
-    app->listen_view = listen_view_alloc();
-    view_dispatcher_add_view(
-        app->view_dispatcher, SibylViewListen, listen_view_get_view(app->listen_view));
-
-    app->result_view = result_view_alloc();
-    view_dispatcher_add_view(
-        app->view_dispatcher, SibylViewResult, result_view_get_view(app->result_view));
-
-    app->explain_view = explain_view_alloc();
-    view_dispatcher_add_view(
-        app->view_dispatcher, SibylViewExplain, explain_view_get_view(app->explain_view));
-
-    app->hunt_view = hunt_view_alloc();
-    view_dispatcher_add_view(app->view_dispatcher, SibylViewHunt, hunt_view_get_view(app->hunt_view));
-
+    /* Views are allocated by sibyl_view_ensure() from each scene's on_enter. */
     view_dispatcher_attach_to_gui(app->view_dispatcher, app->gui, ViewDispatcherTypeFullscreen);
     return app;
 }
@@ -251,21 +299,35 @@ static void sibyl_app_free(SibylApp* app) {
     sib_radio_hunt_stop(app->radio);
     sib_radio_stop(app->radio);
 
-    view_dispatcher_remove_view(app->view_dispatcher, SibylViewSubmenu);
-    view_dispatcher_remove_view(app->view_dispatcher, SibylViewSettings);
-    view_dispatcher_remove_view(app->view_dispatcher, SibylViewWidget);
-    view_dispatcher_remove_view(app->view_dispatcher, SibylViewListen);
-    view_dispatcher_remove_view(app->view_dispatcher, SibylViewResult);
-    view_dispatcher_remove_view(app->view_dispatcher, SibylViewExplain);
-    view_dispatcher_remove_view(app->view_dispatcher, SibylViewHunt);
-
-    submenu_free(app->submenu);
-    variable_item_list_free(app->var_item_list);
-    widget_free(app->widget);
-    listen_view_free(app->listen_view);
-    result_view_free(app->result_view);
-    explain_view_free(app->explain_view);
-    hunt_view_free(app->hunt_view);
+    /* Views are lazy, so most of these are still NULL on a short run. */
+    if(app->submenu) {
+        view_dispatcher_remove_view(app->view_dispatcher, SibylViewSubmenu);
+        submenu_free(app->submenu);
+    }
+    if(app->var_item_list) {
+        view_dispatcher_remove_view(app->view_dispatcher, SibylViewSettings);
+        variable_item_list_free(app->var_item_list);
+    }
+    if(app->widget) {
+        view_dispatcher_remove_view(app->view_dispatcher, SibylViewWidget);
+        widget_free(app->widget);
+    }
+    if(app->listen_view) {
+        view_dispatcher_remove_view(app->view_dispatcher, SibylViewListen);
+        listen_view_free(app->listen_view);
+    }
+    if(app->result_view) {
+        view_dispatcher_remove_view(app->view_dispatcher, SibylViewResult);
+        result_view_free(app->result_view);
+    }
+    if(app->explain_view) {
+        view_dispatcher_remove_view(app->view_dispatcher, SibylViewExplain);
+        explain_view_free(app->explain_view);
+    }
+    if(app->hunt_view) {
+        view_dispatcher_remove_view(app->view_dispatcher, SibylViewHunt);
+        hunt_view_free(app->hunt_view);
+    }
 
     view_dispatcher_free(app->view_dispatcher);
     scene_manager_free(app->scene_manager);

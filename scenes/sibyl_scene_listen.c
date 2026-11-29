@@ -81,6 +81,7 @@ static void sibyl_listen_view_callback(ListenViewEvent event, void* context) {
 
 void sibyl_scene_listen_on_enter(void* context) {
     SibylApp* app = context;
+    sibyl_view_ensure(app, SibylViewListen);
 
     listen_view_set_callback(app->listen_view, sibyl_listen_view_callback, app);
     listen_view_set_counts(app->listen_view, 0, 0, false);

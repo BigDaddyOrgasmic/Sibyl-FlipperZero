@@ -2,6 +2,7 @@
 
 void sibyl_scene_explain_on_enter(void* context) {
     SibylApp* app = context;
+    sibyl_view_ensure(app, SibylViewExplain);
     explain_view_set_class(app->explain_view, app->explain_cls);
     view_dispatcher_switch_to_view(app->view_dispatcher, SibylViewExplain);
 }

@@ -2,6 +2,7 @@
 
 void sibyl_scene_about_on_enter(void* context) {
     SibylApp* app = context;
+    sibyl_view_ensure(app, SibylViewWidget);
     Widget* widget = app->widget;
 
     widget_reset(widget);

@@ -96,6 +96,10 @@ typedef struct {
 /* Tune the radio from the current settings (and auto-modulation position). */
 void sibyl_apply_tune(SibylApp* app);
 
+/* Allocate and register a view the first time a scene needs it. Safe to call
+ * on every on_enter; a view that already exists is left alone. */
+void sibyl_view_ensure(SibylApp* app, SibylViewId id);
+
 /* Which modulation preset is actually in force right now. */
 uint8_t sibyl_active_mod_idx(SibylApp* app);
 

@@ -264,14 +264,15 @@ static void rv_draw_evidence(Canvas* canvas, ResultModel* m) {
     }
 
     /* the captured packet */
-    if(f->valid && m->d.train.n) {
+    if(f->valid && m->d.train && m->d.train->n) {
+        const SibPulseTrain* train = m->d.train;
         canvas_draw_line(canvas, 0, 46, 127, 46);
-        rv_draw_trace(canvas, &m->d.train, 2, 56, 50, 122);
+        rv_draw_trace(canvas, train, 2, 56, 50, 122);
 
         char cap[26];
-        uint16_t np = m->d.train.n;
+        uint16_t np = train->n;
         if(np > 999) np = 999;
-        snprintf(cap, sizeof(cap), "%u edges%s", np, m->d.train.truncated ? "+" : "");
+        snprintf(cap, sizeof(cap), "%u edges%s", np, train->truncated ? "+" : "");
         canvas_set_font(canvas, FontSecondary);
         canvas_draw_str(canvas, 2, 63, cap);
     } else {

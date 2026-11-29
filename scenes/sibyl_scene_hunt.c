@@ -19,6 +19,7 @@ static void sibyl_hunt_view_callback(void* context) {
 
 void sibyl_scene_hunt_on_enter(void* context) {
     SibylApp* app = context;
+    sibyl_view_ensure(app, SibylViewHunt);
 
     hunt_view_set_callback(app->hunt_view, sibyl_hunt_view_callback, app);
     hunt_view_update(app->hunt_view, NULL, 0, 0, -1);

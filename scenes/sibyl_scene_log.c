@@ -18,6 +18,7 @@ static void sibyl_scene_log_callback(void* context, uint32_t index) {
 
 void sibyl_scene_log_on_enter(void* context) {
     SibylApp* app = context;
+    sibyl_view_ensure(app, SibylViewSubmenu);
     Submenu* menu = app->submenu;
 
     submenu_reset(menu);

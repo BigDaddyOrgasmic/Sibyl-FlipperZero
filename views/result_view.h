@@ -24,11 +24,13 @@ extern "C" {
 #endif
 
 /* Everything the screen draws, copied in one go so the view never reaches
- * back into the radio or the app. */
+ * back into the radio or the app. The train is a pointer, not a copy: the
+ * session it points into outlives the view for as long as a result is shown,
+ * and the pulse train is the single biggest thing here. */
 typedef struct {
     SibResult result;
     SibFeatures features;
-    SibPulseTrain train;
+    const SibPulseTrain* train;
 
     uint32_t frequency;
     SibMod mod;
