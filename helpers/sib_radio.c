@@ -134,7 +134,6 @@ extern const SubGhzProtocol subghz_protocol_intertechno_v3;
 extern const SubGhzProtocol subghz_protocol_honeywell;
 #endif
 extern const SubGhzProtocol subghz_protocol_faac_slh;
-extern const SubGhzProtocol subghz_protocol_star_line;
 extern const SubGhzProtocol subghz_protocol_kia;
 extern const SubGhzProtocol subghz_protocol_hormann;
 extern const SubGhzProtocol subghz_protocol_hormann_bisecur;
@@ -142,25 +141,14 @@ extern const SubGhzProtocol subghz_protocol_scher_khan;
 extern const SubGhzProtocol subghz_protocol_linear;
 extern const SubGhzProtocol subghz_protocol_linear_delta3;
 extern const SubGhzProtocol subghz_protocol_secplus_v1;
-extern const SubGhzProtocol subghz_protocol_secplus_v2;
 extern const SubGhzProtocol subghz_protocol_megacode;
 extern const SubGhzProtocol subghz_protocol_chamb_code;
 extern const SubGhzProtocol subghz_protocol_power_smart;
 extern const SubGhzProtocol subghz_protocol_marantec;
-extern const SubGhzProtocol subghz_protocol_marantec24;
 extern const SubGhzProtocol subghz_protocol_phoenix_v2;
 extern const SubGhzProtocol subghz_protocol_clemsa;
-extern const SubGhzProtocol subghz_protocol_alutech_at_4n;
-extern const SubGhzProtocol subghz_protocol_kinggates_stylo_4k;
 extern const SubGhzProtocol subghz_protocol_honeywell_wdb;
 extern const SubGhzProtocol subghz_protocol_raw;
-extern const SubGhzProtocol subghz_protocol_gangqi;
-extern const SubGhzProtocol subghz_protocol_legrand;
-extern const SubGhzProtocol subghz_protocol_elplast;
-extern const SubGhzProtocol subghz_protocol_hay21;
-extern const SubGhzProtocol subghz_protocol_revers_rb2;
-extern const SubGhzProtocol subghz_protocol_nero_radio;
-extern const SubGhzProtocol subghz_protocol_nero_sketch;
 
 static const SubGhzProtocol* const sib_registry_wide_items[] = {
     &subghz_protocol_princeton,
@@ -180,7 +168,6 @@ static const SubGhzProtocol* const sib_registry_wide_items[] = {
     &subghz_protocol_honeywell,
 #endif
     &subghz_protocol_faac_slh,
-    &subghz_protocol_star_line,
     &subghz_protocol_kia,
     &subghz_protocol_hormann,
     &subghz_protocol_hormann_bisecur,
@@ -188,25 +175,14 @@ static const SubGhzProtocol* const sib_registry_wide_items[] = {
     &subghz_protocol_linear,
     &subghz_protocol_linear_delta3,
     &subghz_protocol_secplus_v1,
-    &subghz_protocol_secplus_v2,
     &subghz_protocol_megacode,
     &subghz_protocol_chamb_code,
     &subghz_protocol_power_smart,
     &subghz_protocol_marantec,
-    &subghz_protocol_marantec24,
     &subghz_protocol_phoenix_v2,
     &subghz_protocol_clemsa,
-    &subghz_protocol_alutech_at_4n,
-    &subghz_protocol_kinggates_stylo_4k,
     &subghz_protocol_honeywell_wdb,
     &subghz_protocol_raw,
-    &subghz_protocol_gangqi,
-    &subghz_protocol_legrand,
-    &subghz_protocol_elplast,
-    &subghz_protocol_hay21,
-    &subghz_protocol_revers_rb2,
-    &subghz_protocol_nero_radio,
-    &subghz_protocol_nero_sketch,
 };
 static const SubGhzProtocolRegistry sib_registry_wide = {
     .items = sib_registry_wide_items,
