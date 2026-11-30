@@ -44,5 +44,4 @@ App(
     cdefines=["SIB_FULL_REGISTRY"],
     sources=["sibyl.c", "helpers/*.c", "views/*.c", "scenes/*.c"],
     fap_description="Private full-registry variant of Sibyl.",
-    fap_libs=["subghz"],
 )

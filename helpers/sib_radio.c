@@ -110,84 +110,9 @@ static const SubGhzProtocolRegistry sib_registry = {
 #endif
 
 #ifdef SIB_FULL_REGISTRY
-/* The private variant widens the tight table above to the firmware's upstream
- * registry, so no signal the Flipper can name goes unrecognised here. A global
- * registry costs ~125 KB of sections and there is only 143_836 bytes free at
- * launch, which leaves no room for the ~16 KB of runtime objects; this table
- * trims the firmware's 55-entry list to the 42 protocols worth their launch
- * cost, and fits with room for those objects. */
-extern const SubGhzProtocol subghz_protocol_princeton;
-extern const SubGhzProtocol subghz_protocol_holtek;
-extern const SubGhzProtocol subghz_protocol_somfy_telis;
-extern const SubGhzProtocol subghz_protocol_somfy_keytis;
-extern const SubGhzProtocol subghz_protocol_came;
-extern const SubGhzProtocol subghz_protocol_came_twee;
-extern const SubGhzProtocol subghz_protocol_came_atomo;
-extern const SubGhzProtocol subghz_protocol_nice_flo;
-extern const SubGhzProtocol subghz_protocol_nice_flor_s;
-extern const SubGhzProtocol subghz_protocol_keeloq;
-extern const SubGhzProtocol subghz_protocol_dooya;
-extern const SubGhzProtocol subghz_protocol_gate_tx;
-extern const SubGhzProtocol subghz_protocol_intertechno_v3;
-/* Present in Momentum builds, absent from the OFW 88.x firmware image. */
-#ifdef FW_ORIGIN_Momentum
-extern const SubGhzProtocol subghz_protocol_honeywell;
-#endif
-extern const SubGhzProtocol subghz_protocol_faac_slh;
-extern const SubGhzProtocol subghz_protocol_kia;
-extern const SubGhzProtocol subghz_protocol_hormann;
-extern const SubGhzProtocol subghz_protocol_hormann_bisecur;
-extern const SubGhzProtocol subghz_protocol_scher_khan;
-extern const SubGhzProtocol subghz_protocol_linear;
-extern const SubGhzProtocol subghz_protocol_linear_delta3;
-extern const SubGhzProtocol subghz_protocol_secplus_v1;
-extern const SubGhzProtocol subghz_protocol_megacode;
-extern const SubGhzProtocol subghz_protocol_chamb_code;
-extern const SubGhzProtocol subghz_protocol_power_smart;
-extern const SubGhzProtocol subghz_protocol_marantec;
-extern const SubGhzProtocol subghz_protocol_phoenix_v2;
-extern const SubGhzProtocol subghz_protocol_clemsa;
-extern const SubGhzProtocol subghz_protocol_honeywell_wdb;
-extern const SubGhzProtocol subghz_protocol_raw;
-
-static const SubGhzProtocol* const sib_registry_wide_items[] = {
-    &subghz_protocol_princeton,
-    &subghz_protocol_holtek,
-    &subghz_protocol_somfy_telis,
-    &subghz_protocol_somfy_keytis,
-    &subghz_protocol_came,
-    &subghz_protocol_came_twee,
-    &subghz_protocol_came_atomo,
-    &subghz_protocol_nice_flo,
-    &subghz_protocol_nice_flor_s,
-    &subghz_protocol_keeloq,
-    &subghz_protocol_dooya,
-    &subghz_protocol_gate_tx,
-    &subghz_protocol_intertechno_v3,
-#ifdef FW_ORIGIN_Momentum
-    &subghz_protocol_honeywell,
-#endif
-    &subghz_protocol_faac_slh,
-    &subghz_protocol_kia,
-    &subghz_protocol_hormann,
-    &subghz_protocol_hormann_bisecur,
-    &subghz_protocol_scher_khan,
-    &subghz_protocol_linear,
-    &subghz_protocol_linear_delta3,
-    &subghz_protocol_secplus_v1,
-    &subghz_protocol_megacode,
-    &subghz_protocol_chamb_code,
-    &subghz_protocol_power_smart,
-    &subghz_protocol_marantec,
-    &subghz_protocol_phoenix_v2,
-    &subghz_protocol_clemsa,
-    &subghz_protocol_honeywell_wdb,
-    &subghz_protocol_raw,
-};
-static const SubGhzProtocolRegistry sib_registry_wide = {
-    .items = sib_registry_wide_items,
-    .size = COUNT_OF(sib_registry_wide_items),
-};
+/* Momentum exports the firmware's own protocol registry to faps. Passing it
+ * directly keeps every protocol object in firmware flash instead of copying
+ * decoder and encoder code into the fap. */
 #endif
 
 struct SibRadio {
@@ -445,7 +370,7 @@ SibRadio* sib_radio_alloc(ViewDispatcher* view_dispatcher, uint32_t burst_event)
 
     radio->environment = subghz_environment_alloc();
 #ifdef SIB_FULL_REGISTRY
-    subghz_environment_set_protocol_registry(radio->environment, (void*)&sib_registry_wide);
+    subghz_environment_set_protocol_registry(radio->environment, (void*)&subghz_protocol_registry);
 #else
     subghz_environment_set_protocol_registry(radio->environment, (void*)&sib_registry);
 #endif
